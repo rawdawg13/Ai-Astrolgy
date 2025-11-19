@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mystic Path Readings</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #050510;
+      --bg-card: #111325;
+      --accent: #e0b85b;
+      --accent-soft: rgba(224, 184, 91, 0.12);
+      --text-main: #f7f7ff;
+      --text-muted: #a5a7c5;
+      --danger: #ff4b6a;
+      --border-subtle: #262842;
+      --shadow-soft: 0 18px 45px rgba(0, 0, 0, 0.5);
+      --radius-lg: 24px;
+      --radius-xl: 32px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #191938 0, #050510 55%, #020209 100%);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 960px;
+      background: radial-gradient(circle at top left, #1a1430, #050510 60%);
+      border-radius: var(--radius-xl);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      box-shadow: var(--shadow-soft);
+      padding: 16px 16px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .glow-orb {
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(224, 184, 91, 0.32), transparent 70%);
+      top: -120px;
+      right: -60px;
+      pointer-events: none;
+      opacity: 0.6;
+      filter: blur(2px);
+    }
+
+    header {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .brand-title {
+      font-size: 22px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-title span.icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 1px solid rgba(224, 184, 91, 0.7);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .chip {
+      align-self: flex-start;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      border: 1px solid rgba(224, 184, 91, 0.35);
+      background: rgba(8, 8, 16, 0.65);
+      color: var(--accent);
+    }
+
+    .tagline {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #18d685;
+      box-shadow: 0 0 10px rgba(24, 214, 133, 0.8);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 4px 10px;
+      background: rgba(9, 34, 22, 0.9);
+      border: 1px solid rgba(24, 214, 133, 0.4);
+      font-size: 11px;
+      color: #9af3c8;
+    }
+
+    .grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    @media (min-width: 768px) {
+      .app-shell {
+        padding: 20px 20px 26px;
+      }
+      .grid-main {
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+        gap: 16px;
+        align-items: flex-start;
+      }
+    }
+
+    .panel {
+      position: relative;
+      z-index: 1;
+      border-radius: var(--radius-lg);
+      background: radial-gradient(circle at top, rgba(224, 184, 91, 0.16), #070716 60%);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel-muted {
+      background: radial-gradient(circle at top, rgba(35, 47, 107, 0.6), #050712 70%);
+    }
+
+    .panel-outline {
+      background: rgba(6, 8, 25, 0.9);
+      border-style: dashed;
+    }
+
+    .hero-title {
+      font-size: 18px;
+      line-height: 1.3;
+    }
+
+    .hero-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .choices-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .chip-choice {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      background: rgba(3, 8, 20, 0.9);
+      color: var(--text-muted);
+    }
+
+    .chip-choice.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .section-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+    }
+
+    .readers-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .reader-card {
+      flex: 1;
+      min-width: 0;
+      max-width: calc(50% - 5px);
+      background: linear-gradient(135deg, rgba(14, 16, 46, 0.94), rgba(6, 7, 22, 0.96));
+      border-radius: 18px;
+      padding: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .reader-card.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 18px rgba(224, 184, 91, 0.25);
+      background: radial-gradient(circle at top left, rgba(224, 184, 91, 0.2), #050510 72%);
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 1px solid rgba(224, 184, 91, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      background: radial-gradient(circle at 30% 20%, #fdf6e3, #d49a4a 55%, #3e2853 100%);
+      overflow: hidden;
+    }
+
+    .avatar.male {
+      background: radial-gradient(circle at 30% 20%, #e6f6ff, #4a8ad4 55%, #18284e 100%);
+    }
+
+    .reader-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .reader-name {
+      font-size: 14px;
+    }
+
+    .reader-tags {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .badge-small {
+      margin-top: 2px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(4, 163, 112, 0.18);
+      border: 1px solid rgba(4, 163, 112, 0.5);
+      font-size: 10px;
+      color: #7ae7bf;
+    }
+
+    .badge-small .status-dot {
+      width: 6px;
+      height: 6px;
+      box-shadow: none;
+    }
+
+    .methods-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .method-card {
+      border-radius: 16px;
+      padding: 9px 9px 10px;
+      background: rgba(7, 9, 29, 0.94);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+    }
+
+    .method-card.active {
+      border-color: var(--accent);
+      background: radial-gradient(circle at top, rgba(224, 184, 91, 0.15), #050512 70%);
+      box-shadow: 0 0 16px rgba(224, 184, 91, 0.3);
+    }
+
+    .method-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .pill {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+    }
+
+    .pill.accent {
+      border-color: rgba(224, 184, 91, 0.6);
+      color: var(--accent);
+      background: rgba(40, 26, 6, 0.9);
+    }
+
+    .method-description {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .price {
+      font-size: 11px;
+      color: var(--accent);
+    }
+
+    .fields {
+      display: grid;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    label {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(2, 4, 15, 0.95);
+      color: var(--text-main);
+      font-size: 13px;
+      padding: 8px 10px;
+      outline: none;
+    }
+
+    textarea {
+      border-radius: 14px;
+      min-height: 60px;
+      resize: vertical;
+      padding: 8px 10px;
+      font-family: inherit;
+      line-height: 1.35;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: #6f7191;
+    }
+
+    .btn {
+      border-radius: 999px;
+      padding: 9px 12px;
+      font-size: 13px;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      width: 100%;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #e0b85b, #f7e2a4);
+      color: #1a1407;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.65);
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.7);
+    }
+
+    .btn-ghost {
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(5, 7, 22, 0.96);
+      color: var(--text-main);
+    }
+
+    .btn-sm {
+      padding: 7px 9px;
+      font-size: 12px;
+    }
+
+    .payments-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .pill-pay {
+      font-size: 11px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(5, 7, 18, 0.95);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-muted);
+    }
+
+    .pill-pay strong {
+      color: var(--text-main);
+    }
+
+    .reading-output {
+      border-radius: 14px;
+      background: radial-gradient(circle at top left, rgba(224, 184, 91, 0.12), #050510);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 10px 10px;
+      font-size: 13px;
+      color: var(--text-main);
+      min-height: 90px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .reading-output.empty {
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .reading-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .loading {
+      font-size: 12px;
+      color: var(--accent);
+    }
+
+    .footer-note {
+      font-size: 10px;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    .danger {
+      color: var(--danger);
+    }
+
+    @media (max-width: 480px) {
+      .app-shell {
+        border-radius: 20px;
+      }
+      .reader-card {
+        max-width: 100%;
+      }
+      header {
+        align-items: flex-start;
+      }
+      .hero-title {
+        font-size: 17px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="glow-orb" aria-hidden="true"></div>
+
+    <header>
+      <div class="brand">
+        <div class="chip">Private · Human-style AI</div>
+        <div class="brand-title">
+          <span class="icon">✦</span>
+          Mystic Path Readings
+        </div>
+        <div class="tagline">
+          Tarot · Astrology · Palm · Horoscopes — delivered by a lifelike AI reader.
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;">
+        <div class="status-pill">
+          <span class="status-dot"></span>
+          Reader online
+        </div>
+        <div style="font-size:11px;color:var(--text-muted);">
+          Avg. delivery: <strong style="color:var(--accent);">2–5 minutes</strong>
+        </div>
+      </div>
+    </header>
+
+    <div class="grid grid-main">
+      <!-- LEFT SIDE: Reader & Method -->
+      <div class="panel">
+        <div class="section-label">Step 1 · Choose your reader</div>
+
+        <div class="readers-row">
+          <button
+            type="button"
+            class="reader-card active"
+            data-reader="luna"
+          >
+            <div class="avatar">♀</div>
+            <div class="reader-meta">
+              <div class="reader-name">Luna Hart</div>
+              <div class="reader-tags">Empath · Tarot · Love & Purpose</div>
+              <div class="badge-small">
+                <span class="status-dot"></span>
+                4,120+ private sessions
+              </div>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            class="reader-card"
+            data-reader="orion"
+          >
+            <div class="avatar male">♂</div>
+            <div class="reader-meta">
+              <div class="reader-name">Orion Vale</div>
+              <div class="reader-tags">Astrology · Money · Life Direction</div>
+              <div class="badge-small">
+                <span class="status-dot"></span>
+                3,780+ private sessions
+              </div>
+            </div>
+          </button>
+        </div>
+
+        <div style="margin-top:10px;">
+          <div class="section-label">Step 2 · Choose your reading</div>
+
+          <div class="methods-grid">
+            <button
+              type="button"
+              class="method-card active"
+              data-method="tarot"
+            >
+              <div class="method-label-row">
+                <div>Tarot Spread</div>
+                <span class="pill accent">Most Popular</span>
+              </div>
+              <div class="method-description">
+                Deep 5-card pull for love, career, or decisions.
+              </div>
+              <div class="price">Suggested: $15–$25</div>
+            </button>
+
+            <button
+              type="button"
+              class="method-card"
+              data-method="astrology"
+            >
+              <div class="method-label-row">
+                <div>Astrology Insight</div>
+                <span class="pill">Birth & Transit</span>
+              </div>
+              <div class="method-description">
+                Sun, Moon & Rising breakdown plus current energies.
+              </div>
+              <div class="price">Suggested: $20–$35</div>
+            </button>
+
+            <button
+              type="button"
+              class="method-card"
+              data-method="palm"
+            >
+              <div class="method-label-row">
+                <div>Palm Reading</div>
+                <span class="pill">Photo-based</span>
+              </div>
+              <div class="method-description">
+                Life line, heart line & unique markings explained.
+              </div>
+              <div class="price">Suggested: $15–$30</div>
+            </button>
+
+            <button
+              type="button"
+              class="method-card"
+              data-method="horoscope"
+            >
+              <div class="method-label-row">
+                <div>Custom Horoscope</div>
+                <span class="pill">7-Day Focus</span>
+              </div>
+              <div class="method-description">
+                A personal 7-day forecast tailored to your sign.
+              </div>
+              <div class="price">Suggested: $10–$20</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="panel panel-muted" style="margin-top:10px;">
+          <div class="section-label">Step 3 · Tell your story</div>
+
+          <div class="fields">
+            <div>
+              <label for="nameInput">First name (or nickname)</label>
+              <input
+                id="nameInput"
+                type="text"
+                placeholder="What should we call you?"
+              />
+            </div>
+
+            <div>
+              <label for="topicSelect">Main focus</label>
+              <select id="topicSelect">
+                <option value="love">Love & relationships</option>
+                <option value="money">Money & career</option>
+                <option value="purpose">Life purpose & direction</option>
+                <option value="healing">Healing & inner work</option>
+                <option value="timing">Timing & big decisions</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="questionInput">Your question or situation</label>
+              <textarea
+                id="questionInput"
+                placeholder="Describe what’s happening and what you want clarity on..."
+              ></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT SIDE: Payment & Reading Output -->
+      <div class="grid">
+        <div class="
